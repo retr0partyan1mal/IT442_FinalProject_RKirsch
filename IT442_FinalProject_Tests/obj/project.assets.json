@@ -1625,10 +1625,7 @@
           "Microsoft.Extensions.Configuration": "9.0.0",
           "Microsoft.Extensions.Configuration.FileExtensions": "9.0.0",
           "Microsoft.Extensions.Configuration.Json": "9.0.0",
-          "Microsoft.NET.Test.Sdk": "18.13.0",
           "MySqlConnector": "3.0.0",
-          "NUnit": "5.0.0",
-          "NUnit3TestAdapter": "6.4.0",
           "Pomelo.EntityFrameworkCore.MySql": "9.0.0",
           "System.Security.Cryptography.Pkcs": "10.0.13",
           "System.Security.Cryptography.Xml": "10.0.13"

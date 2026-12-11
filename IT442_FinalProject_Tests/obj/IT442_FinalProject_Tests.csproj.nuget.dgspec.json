@@ -81,21 +81,9 @@
               "target": "Package",
               "version": "[9.0.0, )"
             },
-            "Microsoft.NET.Test.Sdk": {
-              "target": "Package",
-              "version": "[18.13.0, )"
-            },
             "MySqlConnector": {
               "target": "Package",
               "version": "[3.0.0, )"
-            },
-            "NUnit": {
-              "target": "Package",
-              "version": "[5.0.0, )"
-            },
-            "NUnit3TestAdapter": {
-              "target": "Package",
-              "version": "[6.4.0, )"
             },
             "Pomelo.EntityFrameworkCore.MySql": {
               "target": "Package",
