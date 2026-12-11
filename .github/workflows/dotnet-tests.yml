@@ -1,3 +1,4 @@
+
 name: Run NUnit Tests
 
 on:
@@ -13,6 +14,25 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_password
+          MYSQL_DATABASE: bits
+          MYSQL_USER: ci_user
+          MYSQL_PASSWORD: ci_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      MMABOOKS_CONNECTION: "Server=127.0.0.1;Port=3306;Database=bits;User ID=ci_user;Password=ci_password;"
 
     steps:
       - name: Checkout repository
