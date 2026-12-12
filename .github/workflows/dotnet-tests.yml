@@ -57,55 +57,30 @@ jobs:
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/02-insert-data.sql
 
+      
       - name: Install recipe procedure
         run: |
-          echo "Checking SQL file..."
-          ls -l database/procedures/resetRecipeStoredProcedure.sql
-
-          echo "Installing recipe procedure..."
-          docker run --rm --network host \
-            -v "$PWD/database:/database" \
-            --entrypoint mysql mysql:8.0 \
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/procedures/resetRecipeStoredProcedure.sql
 
-      - name: Verify recipe procedure
+      - name: Install recipe ingredient procedure
+        run: |
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            < database/procedures/resetRecipeIngredientStoredProcedure.sql
+
+      - name: Install batch procedure
+        run: |
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            < database/procedures/resetBatchStoredProcedure.sql
+
+      - name: Verify all stored procedures
         run: |
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             -e "SHOW PROCEDURE STATUS WHERE Db = 'bits';"
-
-      - name: Install recipe procedure
-        run: |
-          echo "Checking SQL file..."
-          ls -l database/procedures/resetRecipeIngredientStoredProcedure.sql
-
-          echo "Installing recipe ingredient procedure..."
-          docker run --rm --network host \
-            -v "$PWD/database:/database" \
-            --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            < database/procedures/resetRecipeIngredientStoredProcedure.sql
-
-      - name: Verify recipe ingredient procedure
-        run: |
-          mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits -e "SHOW CREATE PROCEDURE usp_testingResetRecipeIngredientData;"
-
-      - name: Install batch procedure
-        run: |
-          echo "Checking SQL file..."
-          ls -l database/procedures/resetBatchStoredProcedure.sql
-
-          echo "Installing batch procedure..."
-          docker run --rm --network host \
-            -v "$PWD/database:/database" \
-            --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            < database/procedures/resetBatchStoredProcedure.sql
-
-      - name: Verify batch procedure
-        run: |
-          mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits -e "SHOW CREATE PROCEDURE usp_testingResetBatchData;"
 
       - name: Build solution
         run: dotnet build --configuration Release --no-restore
