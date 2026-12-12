@@ -54,6 +54,7 @@ namespace IT442_FinalProject_Tests
             PrintAll(recipeIngredients);
         }
 
+        [Test]
         public void GetUsingWhere()
         {
             recipeIngredients = dbContext.RecipeIngredients.Where(s => s.RecipeId == 1).OrderBy(s => s.RecipeIngredientId).ToList();
