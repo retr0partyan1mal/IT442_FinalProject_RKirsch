@@ -94,19 +94,26 @@ public partial class MMABooksContext : DbContext
     public virtual DbSet<Yeast> Yeasts { get; set; }
 
     protected override void OnConfiguring(
-        DbContextOptionsBuilder optionsBuilder)
+    DbContextOptionsBuilder optionsBuilder)
+{
+    if (!optionsBuilder.IsConfigured)
     {
-        if (!optionsBuilder.IsConfigured)
-        {
-            string connectionString =
-                ConfigDB.GetMySqlConnectionString();
+        string? connectionString =
+            Environment.GetEnvironmentVariable(
+                "MMABOOKS_CONNECTION");
 
-            optionsBuilder.UseMySql(
-                connectionString,
-                Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(
-                    connectionString));
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            connectionString =
+                ConfigDB.GetMySqlConnectionString();
         }
+
+        optionsBuilder.UseMySql(
+            connectionString,
+            Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(
+                connectionString));
     }
+}
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
