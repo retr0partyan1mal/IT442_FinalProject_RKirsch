@@ -57,30 +57,40 @@ jobs:
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/02-insert-data.sql
 
-      
-      - name: Install recipe procedure
+      - name: Install and verify stored procedures
         run: |
+          echo "Installing recipe procedure..."
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/procedures/resetRecipeStoredProcedure.sql
 
-      - name: Install recipe ingredient procedure
-        run: |
+          echo "Installing recipe ingredient procedure..."
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/procedures/resetRecipeIngredientStoredProcedure.sql
 
-      - name: Install batch procedure
-        run: |
+          echo "Installing batch procedure..."
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/procedures/resetBatchStoredProcedure.sql
 
-      - name: Verify all stored procedures
-        run: |
+          echo "Verifying all three procedures..."
+
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             -e "SHOW PROCEDURE STATUS WHERE Db = 'bits';"
+
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            -e "CALL usp_testingResetRecipeData();"
+
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            -e "CALL usp_testingResetRecipeIngredientData();"
+
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            -e "CALL usp_testingResetBatchData();"
 
       - name: Build solution
         run: dotnet build --configuration Release --no-restore
