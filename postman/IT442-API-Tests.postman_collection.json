@@ -1,12 +1,26 @@
 {
   "info": {
     "name": "IT442 Final Project API Tests",
-    "description": "",
+    "description": "Ten endpoints. Run against disposable CI bits database after resetting Recipe, RecipeIngredient, and Batch data. POST tests assume valid referenced IDs including ingredient 555 and style 97.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
       "name": "Get all recipes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "  pm.test('Four baseline recipes', function () { pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(4); });",
+              "}"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -20,171 +34,101 @@
             "Recipes"
           ]
         }
-      },
+      }
+    },
+    {
+      "name": "Get one recipe",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('Returns an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "  pm.test('Recipe 2 is Krampus', function () { const r=pm.response.json(); pm.expect(r.recipeId).to.eql(2); pm.expect(r.name).to.eql(\"Krampus' Special Sauce\"); });",
+              "}"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "Get recipe 1",
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/Recipes/1",
+          "raw": "{{baseUrl}}/api/Recipes/2",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
             "Recipes",
-            "1"
+            "2"
           ]
         }
-      },
+      }
+    },
+    {
+      "name": "Create recipe",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('Recipe ID is 1', () => pm.expect(pm.response.json().recipeId).to.eql(1));"
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.test('Created Boneyard Beer', function () { const r=pm.response.json(); pm.expect(r.recipeId).to.be.above(0); pm.expect(r.name).to.eql('Boneyard Beer'); });",
+              "}"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "Get recipes with equipment",
+      ],
       "request": {
-        "method": "GET",
-        "header": [],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": {
-          "raw": "{{baseUrl}}/api/Recipes/WithEquipment",
+          "raw": "{{baseUrl}}/api/Recipes",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
-            "Recipes",
-            "WithEquipment"
+            "Recipes"
           ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('Returns an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
-            ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Boneyard Beer\",\n  \"volume\": 5,\n  \"brewer\": \"Marty & Kip\",\n  \"equipmentId\": 1,\n  \"styleId\": 97\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
           }
         }
-      ]
-    },
-    {
-      "name": "Get all batches",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/Batches",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "Batches"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('Returns an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Get batch 1",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/Batches/1",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "Batches",
-            "1"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('Batch ID is 1', () => pm.expect(pm.response.json().batchId).to.eql(1));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Get batches with recipes",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/Batches/WithRecipes",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "Batches",
-            "WithRecipes"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('Returns an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
-            ]
-          }
-        }
-      ]
+      }
     },
     {
       "name": "Get all recipe ingredients",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "  pm.test('57 baseline ingredients', function () { pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(57); });",
+              "}"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -198,22 +142,24 @@
             "RecipeIngredients"
           ]
         }
-      },
+      }
+    },
+    {
+      "name": "Get one recipe ingredient",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('Returns an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "  pm.test('Ingredient ID matches', function () { const r=pm.response.json(); pm.expect(r.recipeIngredientId).to.eql(3); pm.expect(r.ingredientId).to.eql(1036); });",
+              "}"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "Get recipe ingredient 3",
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -228,22 +174,24 @@
             "3"
           ]
         }
-      },
+      }
+    },
+    {
+      "name": "Get all ingredients for a recipe",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('Recipe ingredient ID is 3', () => pm.expect(pm.response.json().recipeIngredientId).to.eql(3));"
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "  pm.test('13 ingredients for recipe 1', function () { const rows=pm.response.json(); pm.expect(rows).to.be.an('array').with.lengthOf(13); rows.forEach(r => pm.expect(r.recipeId).to.eql(1)); });",
+              "}"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "Get ingredients for recipe 1",
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -259,19 +207,172 @@
             "1"
           ]
         }
-      },
+      }
+    },
+    {
+      "name": "Create recipe ingredient",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('Returns an array for recipe 1', () => { const data = pm.response.json(); pm.expect(data).to.be.an('array'); data.forEach(x => pm.expect(x.recipeId).to.eql(1)); });"
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.test('Created ingredient', function () { const r=pm.response.json(); pm.expect(r.recipeIngredientId).to.be.above(0); pm.expect(r.ingredientId).to.eql(555); });",
+              "}"
             ]
           }
         }
-      ]
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/RecipeIngredients",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "RecipeIngredients"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"recipeId\": 2,\n  \"ingredientId\": 555,\n  \"quantity\": 5,\n  \"time\": 0,\n  \"useDuringId\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Get one batch",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "  pm.test('Batch 1 exists', function () { pm.expect(pm.response.json().batchId).to.eql(1); });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/Batches/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "Batches",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create batch",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.test('Created batch', function () { const r=pm.response.json(); pm.expect(r.batchId).to.be.above(0); pm.expect(r.notes).to.eql('Volume is in gallons.'); });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/Batches",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "Batches"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"recipeId\": 1,\n  \"equipmentId\": 1,\n  \"volume\": 5,\n  \"scheduledStartDate\": \"2026-12-11T00:00:00\",\n  \"estimatedFinishDate\": \"2026-12-16T00:00:00\",\n  \"notes\": \"Volume is in gallons.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Update batch",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/Batches/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "Batches",
+            "1"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notes\": \"Volume is in liters.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
     }
   ],
   "variable": [
