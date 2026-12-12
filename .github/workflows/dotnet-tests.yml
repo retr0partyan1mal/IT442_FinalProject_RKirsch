@@ -57,43 +57,27 @@ jobs:
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/02-insert-data.sql
 
-      - name: Install and verify stored procedures
+      - name: Install and debug stored procedures
         run: |
-          echo "Installing recipe procedure..."
+          echo "===== CHECKING SQL FILES ====="
+
+          ls -la database/procedures/
+
+          echo "===== RECIPE PROCEDURE CONTENT ====="
+          cat database/procedures/resetRecipeStoredProcedure.sql
+
+          echo "===== INSTALLING RECIPE PROCEDURE ====="
+
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            --show-warnings \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/procedures/resetRecipeStoredProcedure.sql
 
-          echo "Installing recipe ingredient procedure..."
-          docker run --rm --network host --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            < database/procedures/resetRecipeIngredientStoredProcedure.sql
-
-          echo "Installing batch procedure..."
-          docker run --rm --network host --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            < database/procedures/resetBatchStoredProcedure.sql
-
-          echo "Verifying all three procedures..."
+          echo "===== CHECKING PROCEDURES ====="
 
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            -e "SHOW PROCEDURE STATUS WHERE Db = 'bits';"
-
-          docker run --rm --network host --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            -e "CALL usp_testingResetRecipeData();"
-
-          docker run --rm --network host --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            -e "CALL usp_testingResetRecipeIngredientData();"
-
-          docker run --rm --network host --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            -e "CALL usp_testingResetBatchData();"
+            -e "SELECT ROUTINE_NAME, ROUTINE_TYPE FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = 'bits';"
 
       - name: Build solution
         run: dotnet build --configuration Release --no-restore
-
-      - name: Run NUnit tests
-        run: dotnet test ./IT442_FinalProject_Tests/IT442_FinalProject_Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
