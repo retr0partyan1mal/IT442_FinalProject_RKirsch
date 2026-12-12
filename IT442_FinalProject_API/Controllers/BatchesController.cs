@@ -15,23 +15,51 @@ namespace IT442_FinalProject_API.Controllers
             _context = context;
         }
 
+        // GET: api/Batches/1
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var batch = await _context.Batches
+                .AsNoTracking()
+                .Where(b => b.BatchId == id)
+                .Select(b => new
+                {
+                    b.BatchId,
+                    b.RecipeId,
+                    b.EquipmentId,
+                    b.Volume,
+                    b.ScheduledStartDate,
+                    b.EstimatedFinishDate,
+                    b.Notes
+                })
+                .FirstOrDefaultAsync();
+
+            if (batch == null)
+                return NotFound();
+
+            return Ok(batch);
+        }
+
         // POST: api/Batches
         [HttpPost]
-        public async Task<IActionResult> CreateBatch(
-            [FromBody] Batch batch)
+        public async Task<IActionResult> Create(
+            [FromBody] CreateBatchRequest request)
         {
-            if (batch == null)
+            var batch = new Batch
             {
-                return BadRequest();
-            }
+                RecipeId = request.RecipeId,
+                EquipmentId = request.EquipmentId,
+                Volume = request.Volume,
+                ScheduledStartDate = request.ScheduledStartDate,
+                EstimatedFinishDate = request.EstimatedFinishDate,
+                Notes = request.Notes
+            };
 
             _context.Batches.Add(batch);
-
             await _context.SaveChangesAsync();
 
-            // Return the newly created batch
             return CreatedAtAction(
-                nameof(GetBatch),
+                nameof(GetById),
                 new { id = batch.BatchId },
                 new
                 {
@@ -45,43 +73,16 @@ namespace IT442_FinalProject_API.Controllers
                 });
         }
 
-        // GET: api/Batches/1
-        [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetBatch(int id)
-        {
-            var batch = await _context.Batches
-                .AsNoTracking()
-                .Where(b => b.BatchId == id)
-                .Select(b => new
-                {
-                    b.BatchId,
-                    b.RecipeId,
-                    b.EquipmentId,
-                    b.Volume,
-                    b.Notes
-                })
-                .FirstOrDefaultAsync();
-
-            if (batch == null)
-            {
-                return NotFound();
-            }
-
-            return Ok(batch);
-        }
-
         // PUT: api/Batches/1
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> UpdateBatch(
+        public async Task<IActionResult> Update(
             int id,
-            [FromBody] UpdateBatchNotesRequest request)
+            [FromBody] UpdateBatchRequest request)
         {
             var batch = await _context.Batches.FindAsync(id);
 
             if (batch == null)
-            {
                 return NotFound();
-            }
 
             batch.Notes = request.Notes;
 
@@ -89,10 +90,20 @@ namespace IT442_FinalProject_API.Controllers
 
             return NoContent();
         }
+    }
 
-        public class UpdateBatchNotesRequest
-        {
-            public string Notes { get; set; } = string.Empty;
-        }
+    public class CreateBatchRequest
+    {
+        public int RecipeId { get; set; }
+        public int EquipmentId { get; set; }
+        public double Volume { get; set; }
+        public DateTime ScheduledStartDate { get; set; }
+        public DateTime EstimatedFinishDate { get; set; }
+        public string Notes { get; set; } = string.Empty;
+    }
+
+    public class UpdateBatchRequest
+    {
+        public string Notes { get; set; } = string.Empty;
     }
 }
