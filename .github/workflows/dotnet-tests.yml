@@ -1,4 +1,3 @@
-
 name: Run NUnit Tests
 
 on:
@@ -45,6 +44,18 @@ jobs:
 
       - name: Restore dependencies
         run: dotnet restore
+
+      - name: Install MySQL client
+        run: sudo apt-get update && sudo apt-get install -y mysql-client
+
+      - name: Create database structure
+        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/01-create-database.sql
+
+      - name: Insert database records
+        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/02-insert-data.sql
+
+      - name: Install stored procedures
+        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/procedures/usp_testingResetBatchData.sql
 
       - name: Build solution
         run: dotnet build --configuration Release --no-restore
