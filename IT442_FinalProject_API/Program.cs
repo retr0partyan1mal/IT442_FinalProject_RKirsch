@@ -1,22 +1,25 @@
+using Microsoft.EntityFrameworkCore;
+using IT442_FinalProject_ClassLibrary.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
+// Register controllers
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+
+// Register Entity Framework database context
+builder.Services.AddDbContext<MMABooksContext>(options =>
+{
+    string connectionString =
+        Environment.GetEnvironmentVariable("MMABOOKS_CONNECTION")
+        ?? throw new InvalidOperationException(
+            "MMABOOKS_CONNECTION environment variable is missing.");
+
+    options.UseMySql(
+        connectionString,
+        ServerVersion.AutoDetect(connectionString));
+});
 
 var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
 
 app.MapControllers();
 
