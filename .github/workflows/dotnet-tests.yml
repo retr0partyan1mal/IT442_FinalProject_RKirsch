@@ -71,6 +71,40 @@ jobs:
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/procedures/resetBatchStoredProcedure.sql
 
+      - name: Diagnose stored procedure installation
+        shell: bash
+        run: |
+          echo "Checking SQL files..."
+
+          ls -l database/procedures/
+
+          echo "Checking procedure definitions..."
+
+          grep -in "CREATE PROCEDURE" \
+            database/procedures/*.sql || true
+
+          echo "Checking current database..."
+
+          docker run --rm --network host \
+            --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 \
+            -P3306 \
+            -uroot \
+            -proot_password \
+            bits \
+            -e "SELECT DATABASE();"
+
+          echo "Checking installed procedures..."
+
+          docker run --rm --network host \
+            --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 \
+            -P3306 \
+            -uroot \
+            -proot_password \
+            bits \
+            -e "SHOW PROCEDURE STATUS WHERE Db = 'bits';"
+
       - name: Verify stored procedures
         run: |
           docker run --rm --network host \
