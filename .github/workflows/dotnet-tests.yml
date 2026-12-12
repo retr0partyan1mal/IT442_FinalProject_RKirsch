@@ -145,6 +145,83 @@ jobs:
 
       - name: Run NUnit tests
         run: dotnet test ./IT442_FinalProject_Tests/IT442_FinalProject_Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
+
+      - name: Start Web API
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Starting Web API..."
+
+          dotnet run \
+            --project ./IT442_FinalProject_API/IT442_FinalProject_API.csproj \
+            --configuration Release \
+            --no-build \
+            --no-launch-profile \
+            --urls http://127.0.0.1:5000 \
+            > api.log 2>&1 &
+
+          echo $! > api.pid
+
+          echo "Waiting for API to start..."
+
+          for i in {1..30}; do
+            if curl --silent --fail \
+              http://127.0.0.1:5000/api/Recipes \
+              > /dev/null; then
+
+              echo "Web API started successfully!"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          echo "ERROR: Web API failed to start."
+          cat api.log
+          exit 1
+
+      - name: Test RESTful API endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p api-test-results
+
+          echo "================================"
+          echo "TEST 1: GET ALL RECIPES"
+          echo "================================"
+
+          curl --fail --show-error --silent \
+            http://127.0.0.1:5000/api/Recipes \
+            -o api-test-results/all-recipes.json
+
+          cat api-test-results/all-recipes.json
+          echo ""
+
+          echo "================================"
+          echo "TEST 2: GET RECIPE BY ID"
+          echo "================================"
+
+          curl --fail --show-error --silent \
+            http://127.0.0.1:5000/api/Recipes/1 \
+            -o api-test-results/recipe-1.json
+
+          cat api-test-results/recipe-1.json
+          echo ""
+
+          echo "================================"
+          echo "TEST 3: GET RECIPES WITH EQUIPMENT"
+          echo "================================"
+
+          curl --fail --show-error --silent \
+            http://127.0.0.1:5000/api/Recipes/WithEquipment \
+            -o api-test-results/recipes-with-equipment.json
+
+          cat api-test-results/recipes-with-equipment.json
+          echo ""
+
+          echo "All three API endpoints returned successful HTTP responses!"
   
   create-api:
     runs-on: ubuntu-latest
