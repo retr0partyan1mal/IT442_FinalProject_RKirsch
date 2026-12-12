@@ -35,7 +35,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Install .NET 10
         uses: actions/setup-dotnet@v6
@@ -57,28 +57,23 @@ jobs:
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/02-insert-data.sql
 
-      - name: Install stored procedures
+      - name: Install batch procedure
         run: |
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/procedures/resetBatchStoredProcedure.sql
-            < database/procedures/resetRecipeStoredProcedure.sql
-            < database/procedures/resetRecipeIngredientStoredProcedure.sql
-
-      - name: Create database structure
-        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/01-create-database.sql
-
-      - name: Insert database records
-        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/02-insert-data.sql
-
-      - name: Install batch procedure
-        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/procedures/resetBatchStoredProcedure.sql
 
       - name: Install recipe procedure
-        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/procedures/resetRecipeStoredProcedure.sql
+        run: |
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            < database/procedures/resetRecipeStoredProcedure.sql
 
       - name: Install recipe ingredient procedure
-        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/procedures/resetRecipeIngredientStoredProcedure.sql
+        run: |
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            < database/procedures/resetRecipeIngredientStoredProcedure.sql
 
       - name: Build solution
         run: dotnet build --configuration Release --no-restore
