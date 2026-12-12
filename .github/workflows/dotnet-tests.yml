@@ -181,6 +181,11 @@ jobs:
           cat api.log
           exit 1
 
+      - name: Run Postman API tests
+        uses: postmanlabs/postman-cli-action@v1
+        with:
+          command: 'collection run postman/IT442-API-Tests.postman_collection.json'
+
       - name: Test RESTful API endpoints
         shell: bash
         run: |
