@@ -69,8 +69,14 @@ jobs:
       - name: Insert database records
         run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/02-insert-data.sql
 
-      - name: Install stored procedures
-        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/procedures/usp_testingResetBatchData.sql
+      - name: Install batch procedure
+        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/procedures/resetBatchStoredProcedure.sql
+
+      - name: Install recipe procedure
+        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/procedures/resetRecipeStoredProcedure.sql
+
+      - name: Install recipe ingredient procedure
+        run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/procedures/resetRecipeIngredientStoredProcedure.sql
 
       - name: Build solution
         run: dotnet build --configuration Release --no-restore
