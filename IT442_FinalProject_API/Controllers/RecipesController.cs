@@ -17,10 +17,11 @@ namespace IT442_FinalProject_API.Controllers
 
         // GET: api/Recipes
         [HttpGet]
-        public async Task<ActionResult> GetRecipes()
+        public async Task<IActionResult> GetAll()
         {
             var recipes = await _context.Recipes
                 .AsNoTracking()
+                .OrderBy(r => r.Name)
                 .Select(r => new
                 {
                     r.RecipeId,
@@ -35,9 +36,9 @@ namespace IT442_FinalProject_API.Controllers
             return Ok(recipes);
         }
 
-        // GET: api/Recipes/1
+        // GET: api/Recipes/2
         [HttpGet("{id:int}")]
-        public async Task<ActionResult> GetRecipe(int id)
+        public async Task<IActionResult> GetById(int id)
         {
             var recipe = await _context.Recipes
                 .AsNoTracking()
@@ -54,30 +55,49 @@ namespace IT442_FinalProject_API.Controllers
                 .FirstOrDefaultAsync();
 
             if (recipe == null)
-            {
                 return NotFound();
-            }
 
             return Ok(recipe);
         }
 
-        // GET: api/Recipes/WithEquipment
-        [HttpGet("WithEquipment")]
-        public async Task<ActionResult> GetRecipesWithEquipment()
+        // POST: api/Recipes
+        [HttpPost]
+        public async Task<IActionResult> Create(
+            [FromBody] CreateRecipeRequest request)
         {
-            var recipes = await _context.Recipes
-                .AsNoTracking()
-                .Select(r => new
-                {
-                    r.RecipeId,
-                    r.Name,
-                    EquipmentName = r.Equipment != null
-                        ? r.Equipment.Name
-                        : null
-                })
-                .ToListAsync();
+            var recipe = new Recipe
+            {
+                Name = request.Name,
+                Volume = request.Volume,
+                Brewer = request.Brewer,
+                EquipmentId = request.EquipmentId,
+                StyleId = request.StyleId
+            };
 
-            return Ok(recipes);
+            _context.Recipes.Add(recipe);
+            await _context.SaveChangesAsync();
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = recipe.RecipeId },
+                new
+                {
+                    recipe.RecipeId,
+                    recipe.Name,
+                    recipe.Volume,
+                    recipe.Brewer,
+                    recipe.EquipmentId,
+                    recipe.StyleId
+                });
         }
+    }
+
+    public class CreateRecipeRequest
+    {
+        public string Name { get; set; } = string.Empty;
+        public double Volume { get; set; }
+        public string Brewer { get; set; } = string.Empty;
+        public int EquipmentId { get; set; }
+        public int StyleId { get; set; }
     }
 }
