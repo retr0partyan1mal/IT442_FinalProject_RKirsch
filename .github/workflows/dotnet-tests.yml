@@ -57,23 +57,35 @@ jobs:
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/02-insert-data.sql
 
-      - name: Install batch procedure
-        run: |
-          docker run --rm --network host --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            < database/procedures/resetBatchStoredProcedure.sql
-
       - name: Install recipe procedure
         run: |
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/procedures/resetRecipeStoredProcedure.sql
 
+      - name: Verify recipe ingredient procedure
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits -e "SHOW CREATE PROCEDURE usp_testingResetRecipeData;"
+
       - name: Install recipe ingredient procedure
         run: |
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/procedures/resetRecipeIngredientStoredProcedure.sql
+
+      - name: Verify recipe ingredient procedure
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits -e "SHOW CREATE PROCEDURE usp_testingResetRecipeIngredientData;"
+
+      - name: Install batch procedure
+        run: |
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            < database/procedures/resetBatchStoredProcedure.sql
+
+      - name: Verify batch procedure
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits -e "SHOW CREATE PROCEDURE usp_testingResetBatchData;"
 
       - name: Build solution
         run: dotnet build --configuration Release --no-restore
