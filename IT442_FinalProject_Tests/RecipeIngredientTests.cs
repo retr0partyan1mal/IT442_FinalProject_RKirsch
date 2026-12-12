@@ -34,7 +34,7 @@ namespace IT442_FinalProject_Tests
             r.Quantity = 5;
             dbContext.RecipeIngredients.Add(r);
             dbContext.SaveChanges();
-            Assert.IsNotNull(dbContext.Recipes.Find(r.RecipeIngredientId));
+            Assert.IsNotNull(dbContext.RecipeIngredients.Find(r.RecipeIngredientId));
         }
 
         [Test]
