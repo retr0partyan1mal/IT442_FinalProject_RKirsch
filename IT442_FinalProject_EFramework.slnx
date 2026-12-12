@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="IT442_FinalProject_API/IT442_FinalProject_API.csproj" />
   <Project Path="IT442_FinalProject_ClassLibrary/IT442_FinalProject_ClassLibrary.csproj" />
   <Project Path="IT442_FinalProject_EFramework.csproj" />
   <Project Path="IT442_FinalProject_Tests/IT442_FinalProject_Tests.csproj" />
