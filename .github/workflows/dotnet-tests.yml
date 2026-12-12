@@ -61,7 +61,9 @@ jobs:
         run: |
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            < database/procedures/usp_testingResetBatchData.sql
+            < database/procedures/resetBatchStoredProcedure.sql
+            < database/procedures/resetRecipeStoredProcedure.sql
+            < database/procedures/resetRecipeIngredientStoredProcedure.sql
 
       - name: Create database structure
         run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/01-create-database.sql
