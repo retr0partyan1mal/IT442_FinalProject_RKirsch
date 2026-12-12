@@ -19,22 +19,13 @@ namespace IT442_FinalProject_ClassLibrary
 
             var builder = new ConfigurationBuilder()
                 .SetBasePath(folder)
-                .AddJsonFile(
-                    "mySqlSettings.json",
-                    optional: true,
-                    reloadOnChange: true);
+                .AddJsonFile("mySqlSettings.json",
+                             optional: false,
+                             reloadOnChange: true);
 
-            connectionString = builder.Build()
-                .GetConnectionString("mySql");
-
-            if (string.IsNullOrWhiteSpace(connectionString))
-            {
-                throw new InvalidOperationException(
-                    "MySQL connection string was not found. " +
-                    "Check MMABOOKS_CONNECTION or mySqlSettings.json.");
-            }
-
-            return connectionString;
-        }
-    }
+            return builder.Build().GetConnectionString("mySql")
+                ?? throw new InvalidOperationException(
+                    "MySQL connection string was not found.");
+          }
+      }
 }
