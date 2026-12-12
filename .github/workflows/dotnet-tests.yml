@@ -45,6 +45,11 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore
 
+      - name: Install MySQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y default-mysql-client
+
       - name: Create database structure
         run: |
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
@@ -57,93 +62,84 @@ jobs:
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/02-insert-data.sql
 
-      - name: Install and diagnose stored procedures
+      - name: Initialize database
         shell: bash
+        env:
+          MYSQL_PWD: root_password
         run: |
           set -euo pipefail
 
-          for file in \
-            database/procedures/resetRecipeStoredProcedure.sql \
-            database/procedures/resetRecipeIngredientStoredProcedure.sql \
-            database/procedures/resetBatchStoredProcedure.sql
-          do
-            echo "=================================="
-            echo "Installing: $file"
-            echo "=================================="
+          echo "Creating database structure..."
+          mysql -h 127.0.0.1 -P 3306 -u root bits \
+            < database/01-create-database.sql
 
-            test -f "$file"
+          echo "Inserting database records..."
+          mysql -h 127.0.0.1 -P 3306 -u root bits \
+            < database/02-insert-data.sql
 
-            echo "Procedure definition:"
-            grep -in "CREATE PROCEDURE" "$file"
+          echo "Installing recipe procedure..."
+          mysql -h 127.0.0.1 -P 3306 -u root bits \
+            < database/procedures/resetRecipeStoredProcedure.sql
 
-            docker run --rm --network host \
-              --entrypoint mysql mysql:8.0 \
-              -h127.0.0.1 \
-              -P3306 \
-              -uroot \
-              -proot_password \
-              --database=bits \
-              < "$file"
+          echo "Installing recipe ingredient procedure..."
+          mysql -h 127.0.0.1 -P 3306 -u root bits \
+            < database/procedures/resetRecipeIngredientStoredProcedure.sql
 
-            echo "Procedures currently installed:"
+          echo "Installing batch procedure..."
+          mysql -h 127.0.0.1 -P 3306 -u root bits \
+            < database/procedures/resetBatchStoredProcedure.sql
 
-            docker run --rm --network host \
-              --entrypoint mysql mysql:8.0 \
-              -h127.0.0.1 \
-              -P3306 \
-              -uroot \
-              -proot_password \
-              --database=bits \
-              -e "
-                SELECT ROUTINE_SCHEMA, ROUTINE_NAME
-                FROM information_schema.ROUTINES
-                WHERE ROUTINE_TYPE = 'PROCEDURE'
-                ORDER BY ROUTINE_SCHEMA, ROUTINE_NAME;
-              "
-          done
+          echo "Checking installed procedures..."
+          mysql -h 127.0.0.1 -P 3306 -u root bits \
+            -e "SHOW PROCEDURE STATUS WHERE Db = 'bits';"
 
-      - name: Verify stored procedures
+      - name: Verify required procedures
+        shell: bash
+        env:
+          MYSQL_PWD: root_password
+        run: |
+          set -euo pipefail
+
+          COUNT=$(mysql \
+            -h 127.0.0.1 \
+            -P 3306 \
+            -u root \
+            --batch \
+            --skip-column-names \
+            bits \
+            -e "
+              SELECT COUNT(*)
+              FROM information_schema.ROUTINES
+              WHERE ROUTINE_SCHEMA = 'bits'
+              AND ROUTINE_TYPE = 'PROCEDURE'
+              AND ROUTINE_NAME IN (
+                'usp_testingResetBatchData',
+                'usp_testingResetRecipeIngredientData',
+                'usp_testingResetRecipeData'
+              );
+            ")
+
+          echo "Procedures found: $COUNT"
+
+          if [ "$COUNT" -ne 3 ]; then
+            echo "ERROR: Missing stored procedures."
+
+            mysql -h 127.0.0.1 -P 3306 -u root bits \
+              -e "SHOW PROCEDURE STATUS;"
+
+            exit 1
+          fi
+
+          echo "SUCCESS: All three procedures exist."
+
+      - name: Grant procedure permissions
         run: |
           docker run --rm --network host \
             --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 \
             -uroot -proot_password bits \
-            -e "
-            SELECT ROUTINE_NAME
-            FROM information_schema.ROUTINES
-            WHERE ROUTINE_SCHEMA = 'bits'
-            AND ROUTINE_TYPE = 'PROCEDURE'
-            ORDER BY ROUTINE_NAME;
-            "
-
-          COUNT=$(docker run --rm --network host \
-            --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 \
-            -uroot -proot_password bits \
-            --batch --skip-column-names \
-            -e "
-            SELECT COUNT(*)
-            FROM information_schema.ROUTINES
-            WHERE ROUTINE_SCHEMA = 'bits'
-            AND ROUTINE_TYPE = 'PROCEDURE'
-            AND ROUTINE_NAME IN (
-              'usp_testingResetBatchData',
-              'usp_testingResetRecipeIngredientData',
-              'usp_testingResetRecipeData'
-            );
-            ")
-
-          if [ "$COUNT" -ne 3 ]; then
-            echo "ERROR: Expected 3 stored procedures, found $COUNT"
-            exit 1
-          fi
-
-          echo "SUCCESS: All 3 stored procedures exist."
-          run: |
-          docker run --rm --network host --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
             -e "GRANT EXECUTE ON bits.* TO 'ci_user'@'%';"
-
+            
       - name: Build solution
         run: dotnet build --configuration Release --no-restore
 
