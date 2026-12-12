@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Pomelo.EntityFrameworkCore.MySql.Scaffolding.Internal;
+using IT442_FinalProject_ClassLibrary;
 
 namespace IT442_FinalProject_ClassLibrary.Models;
 
@@ -92,9 +93,20 @@ public partial class MMABooksContext : DbContext
 
     public virtual DbSet<Yeast> Yeasts { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-//#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseMySql("server=127.0.0.1;uid=root;pwd=cr3amsoda>r00tbeer;database=bits", Microsoft.EntityFrameworkCore.ServerVersion.Parse("26.10.0-mysql"));
+    protected override void OnConfiguring(
+        DbContextOptionsBuilder optionsBuilder)
+    {
+        if (!optionsBuilder.IsConfigured)
+        {
+            string connectionString =
+                ConfigDB.GetMySqlConnectionString();
+
+            optionsBuilder.UseMySql(
+                connectionString,
+                Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(
+                    connectionString));
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
