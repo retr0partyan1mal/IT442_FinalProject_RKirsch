@@ -12,6 +12,7 @@
   <ItemGroup>
     <Compile Remove="IT442_FinalProject_ClassLibrary\**" />
     <Compile Remove="IT442_FinalProject_Tests\**" />
+	<Compile Remove="IT442_FinalProject_API/**/*.cs" />
     <EmbeddedResource Remove="IT442_FinalProject_ClassLibrary\**" />
     <EmbeddedResource Remove="IT442_FinalProject_Tests\**" />
     <None Remove="IT442_FinalProject_ClassLibrary\**" />
