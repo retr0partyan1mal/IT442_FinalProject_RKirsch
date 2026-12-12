@@ -164,7 +164,31 @@ jobs:
       - name: Create Web API project
         shell: bash
         run: |
-          if [ ! -f IT442_FinalProject_API/IT442_FinalProject_API.csproj ]; then
+          set -euo pipefail
+
+          if [ -f IT442_FinalProject_API/IT442_FinalProject_API.csproj ]; then
+            echo "Web API project already exists."
+
+          elif [ -d IT442_FinalProject_API ]; then
+            echo "Existing API directory found."
+            echo "Checking its contents..."
+            ls -la IT442_FinalProject_API
+
+            echo "Creating Web API in existing directory..."
+
+            dotnet new webapi \
+              --output IT442_FinalProject_API \
+              --framework net10.0 \
+              --use-controllers
+
+          elif [ -e IT442_FinalProject_API ]; then
+            echo "ERROR: A file named IT442_FinalProject_API exists."
+            echo "Rename or remove that file before creating the project."
+            exit 1
+
+          else
+            echo "Creating new Web API project..."
+
             dotnet new webapi \
               --name IT442_FinalProject_API \
               --framework net10.0 \
