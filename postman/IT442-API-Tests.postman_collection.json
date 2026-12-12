@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "IT442 Final Project API Tests",
-    "description": "Nine GET requests for Recipes, Batches, and RecipeIngredients. Run after initializing the bits test database and starting the API.",
+    "description": "",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
