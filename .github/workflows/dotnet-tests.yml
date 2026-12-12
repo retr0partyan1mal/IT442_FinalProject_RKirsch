@@ -188,40 +188,80 @@ jobs:
 
           mkdir -p api-test-results
 
-          echo "================================"
-          echo "TEST 1: GET ALL RECIPES"
-          echo "================================"
+          BASE_URL="http://127.0.0.1:5000"
+
+          echo "Testing Recipes..."
 
           curl --fail --show-error --silent \
-            http://127.0.0.1:5000/api/Recipes \
-            -o api-test-results/all-recipes.json
-
-          cat api-test-results/all-recipes.json
-          echo ""
-
-          echo "================================"
-          echo "TEST 2: GET RECIPE BY ID"
-          echo "================================"
+            "$BASE_URL/api/Recipes" \
+            -o api-test-results/recipes.json
 
           curl --fail --show-error --silent \
-            http://127.0.0.1:5000/api/Recipes/1 \
+            "$BASE_URL/api/Recipes/1" \
             -o api-test-results/recipe-1.json
 
-          cat api-test-results/recipe-1.json
-          echo ""
-
-          echo "================================"
-          echo "TEST 3: GET RECIPES WITH EQUIPMENT"
-          echo "================================"
-
           curl --fail --show-error --silent \
-            http://127.0.0.1:5000/api/Recipes/WithEquipment \
+            "$BASE_URL/api/Recipes/WithEquipment" \
             -o api-test-results/recipes-with-equipment.json
 
-          cat api-test-results/recipes-with-equipment.json
-          echo ""
+          echo "Testing Batches..."
 
-          echo "All three API endpoints returned successful HTTP responses!"
+          curl --fail --show-error --silent \
+            "$BASE_URL/api/Batches" \
+            -o api-test-results/batches.json
+
+          curl --fail --show-error --silent \
+            "$BASE_URL/api/Batches/1" \
+            -o api-test-results/batch-1.json
+
+          curl --fail --show-error --silent \
+            "$BASE_URL/api/Batches/WithRecipes" \
+            -o api-test-results/batches-with-recipes.json
+
+          echo "Testing Recipe Ingredients..."
+
+          curl --fail --show-error --silent \
+            "$BASE_URL/api/RecipeIngredients" \
+            -o api-test-results/recipe-ingredients.json
+
+          curl --fail --show-error --silent \
+            "$BASE_URL/api/RecipeIngredients/3" \
+            -o api-test-results/recipe-ingredient-3.json
+
+          curl --fail --show-error --silent \
+            "$BASE_URL/api/RecipeIngredients/ByRecipe/1" \
+            -o api-test-results/ingredients-by-recipe.json
+
+          echo "Validating JSON responses..."
+
+          jq -e 'type == "array"' \
+            api-test-results/recipes.json
+
+          jq -e '.recipeId == 1' \
+            api-test-results/recipe-1.json
+
+          jq -e 'type == "array"' \
+            api-test-results/recipes-with-equipment.json
+
+          jq -e 'type == "array"' \
+            api-test-results/batches.json
+
+          jq -e '.batchId == 1' \
+            api-test-results/batch-1.json
+
+          jq -e 'type == "array"' \
+            api-test-results/batches-with-recipes.json
+
+          jq -e 'type == "array"' \
+            api-test-results/recipe-ingredients.json
+
+          jq -e '.recipeIngredientId == 3' \
+            api-test-results/recipe-ingredient-3.json
+
+          jq -e 'type == "array"' \
+            api-test-results/ingredients-by-recipe.json
+
+          echo "SUCCESS: All 9 API endpoint checks passed!"
   
   create-api:
     runs-on: ubuntu-latest
