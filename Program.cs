@@ -1,24 +1,13 @@
-using Microsoft.EntityFrameworkCore;
-using IT442_FinalProject_ClassLibrary.Models;
+using System;
 
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
-
-builder.Services.AddDbContext<MMABooksContext>(options =>
+namespace IT442_FinalProject_EFramework
 {
-    string connectionString =
-        Environment.GetEnvironmentVariable("MMABOOKS_CONNECTION")
-        ?? throw new InvalidOperationException(
-            "MMABOOKS_CONNECTION environment variable is missing.");
-
-    options.UseMySql(
-        connectionString,
-        ServerVersion.AutoDetect(connectionString));
-});
-
-var app = builder.Build();
-
-app.MapControllers();
-
-app.Run();
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine(
+                "IT442 Final Project Entity Framework application.");
+        }
+    }
+}
