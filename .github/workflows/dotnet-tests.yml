@@ -45,8 +45,23 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore
 
-      - name: Install MySQL client
-        run: sudo apt-get update && sudo apt-get install -y mysql-client
+      - name: Create database structure
+        run: |
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            < database/01-create-database.sql
+
+      - name: Insert database records
+        run: |
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            < database/02-insert-data.sql
+
+      - name: Install stored procedures
+        run: |
+          docker run --rm --network host --entrypoint mysql mysql:8.0 \
+            -h127.0.0.1 -P3306 -uroot -proot_password bits \
+            < database/procedures/usp_testingResetBatchData.sql
 
       - name: Create database structure
         run: mysql -h 127.0.0.1 -P 3306 -u root -proot_password bits < database/01-create-database.sql
