@@ -15,7 +15,7 @@
             "exec": [
               "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
               "if (pm.response.code === 200) {",
-              "  pm.test('Four baseline recipes', function () { pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(4); });",
+              "  pm.test('Four recipes', function () { pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(4); });",
               "}"
             ]
           }
@@ -46,7 +46,7 @@
             "exec": [
               "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
               "if (pm.response.code === 200) {",
-              "  pm.test('Recipe 2 is Krampus', function () { const r=pm.response.json(); pm.expect(r.recipeId).to.eql(2); pm.expect(r.name).to.eql(\"Krampus' Special Sauce\"); });",
+              "  pm.test('Recipe 2 is Krampus Special Sauce', function () { const r=pm.response.json(); pm.expect(r.recipeId).to.eql(2); pm.expect(r.name).to.eql(\"Krampus' Special Sauce\"); });",
               "}"
             ]
           }
@@ -123,7 +123,7 @@
             "exec": [
               "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
               "if (pm.response.code === 200) {",
-              "  pm.test('57 baseline ingredients', function () { pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(57); });",
+              "  pm.test('57 ingredients', function () { pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(57); });",
               "}"
             ]
           }
