@@ -15,25 +15,34 @@ namespace IT442_FinalProject_API.Controllers
             _context = context;
         }
 
-        // GET: api/Batches
-        [HttpGet]
-        public async Task<IActionResult> GetBatches()
+        // POST: api/Batches
+        [HttpPost]
+        public async Task<IActionResult> CreateBatch(
+            [FromBody] Batch batch)
         {
-            var batches = await _context.Batches
-                .AsNoTracking()
-                .Select(b => new
-                {
-                    b.BatchId,
-                    b.RecipeId,
-                    b.EquipmentId,
-                    b.Volume,
-                    b.ScheduledStartDate,
-                    b.EstimatedFinishDate,
-                    b.Notes
-                })
-                .ToListAsync();
+            if (batch == null)
+            {
+                return BadRequest();
+            }
 
-            return Ok(batches);
+            _context.Batches.Add(batch);
+
+            await _context.SaveChangesAsync();
+
+            // Return the newly created batch
+            return CreatedAtAction(
+                nameof(GetBatch),
+                new { id = batch.BatchId },
+                new
+                {
+                    batch.BatchId,
+                    batch.RecipeId,
+                    batch.EquipmentId,
+                    batch.Volume,
+                    batch.ScheduledStartDate,
+                    batch.EstimatedFinishDate,
+                    batch.Notes
+                });
         }
 
         // GET: api/Batches/1
@@ -61,24 +70,29 @@ namespace IT442_FinalProject_API.Controllers
             return Ok(batch);
         }
 
-        // GET: api/Batches/WithRecipes
-        [HttpGet("WithRecipes")]
-        public async Task<IActionResult> GetBatchesWithRecipes()
+        // PUT: api/Batches/1
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateBatch(
+            int id,
+            [FromBody] UpdateBatchNotesRequest request)
         {
-            var batches = await _context.Batches
-                .AsNoTracking()
-                .Select(b => new
-                {
-                    b.BatchId,
-                    b.Volume,
-                    b.Notes,
-                    RecipeName = b.Recipe != null
-                        ? b.Recipe.Name
-                        : null
-                })
-                .ToListAsync();
+            var batch = await _context.Batches.FindAsync(id);
 
-            return Ok(batches);
+            if (batch == null)
+            {
+                return NotFound();
+            }
+
+            batch.Notes = request.Notes;
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        public class UpdateBatchNotesRequest
+        {
+            public string Notes { get; set; } = string.Empty;
         }
     }
 }
