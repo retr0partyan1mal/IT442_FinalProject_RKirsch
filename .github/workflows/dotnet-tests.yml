@@ -57,53 +57,50 @@ jobs:
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
             < database/02-insert-data.sql
 
-      - name: Install stored procedures
-        run: |
-          docker run --rm --network host --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            < database/procedures/resetRecipeStoredProcedure.sql
-
-          docker run --rm --network host --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            < database/procedures/resetRecipeIngredientStoredProcedure.sql
-
-          docker run --rm --network host --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            < database/procedures/resetBatchStoredProcedure.sql
-
-      - name: Diagnose stored procedure installation
+      - name: Install and diagnose stored procedures
         shell: bash
         run: |
-          echo "Checking SQL files..."
+          set -euo pipefail
 
-          ls -l database/procedures/
+          for file in \
+            database/procedures/resetRecipeStoredProcedure.sql \
+            database/procedures/resetRecipeIngredientStoredProcedure.sql \
+            database/procedures/resetBatchStoredProcedure.sql
+          do
+            echo "=================================="
+            echo "Installing: $file"
+            echo "=================================="
 
-          echo "Checking procedure definitions..."
+            test -f "$file"
 
-          grep -in "CREATE PROCEDURE" \
-            database/procedures/*.sql || true
+            echo "Procedure definition:"
+            grep -in "CREATE PROCEDURE" "$file"
 
-          echo "Checking current database..."
+            docker run --rm --network host \
+              --entrypoint mysql mysql:8.0 \
+              -h127.0.0.1 \
+              -P3306 \
+              -uroot \
+              -proot_password \
+              --database=bits \
+              < "$file"
 
-          docker run --rm --network host \
-            --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 \
-            -P3306 \
-            -uroot \
-            -proot_password \
-            bits \
-            -e "SELECT DATABASE();"
+            echo "Procedures currently installed:"
 
-          echo "Checking installed procedures..."
-
-          docker run --rm --network host \
-            --entrypoint mysql mysql:8.0 \
-            -h127.0.0.1 \
-            -P3306 \
-            -uroot \
-            -proot_password \
-            bits \
-            -e "SHOW PROCEDURE STATUS WHERE Db = 'bits';"
+            docker run --rm --network host \
+              --entrypoint mysql mysql:8.0 \
+              -h127.0.0.1 \
+              -P3306 \
+              -uroot \
+              -proot_password \
+              --database=bits \
+              -e "
+                SELECT ROUTINE_SCHEMA, ROUTINE_NAME
+                FROM information_schema.ROUTINES
+                WHERE ROUTINE_TYPE = 'PROCEDURE'
+                ORDER BY ROUTINE_SCHEMA, ROUTINE_NAME;
+              "
+          done
 
       - name: Verify stored procedures
         run: |
