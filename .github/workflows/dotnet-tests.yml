@@ -75,7 +75,7 @@ jobs:
         run: |
           docker run --rm --network host --entrypoint mysql mysql:8.0 \
             -h127.0.0.1 -P3306 -uroot -proot_password bits \
-            -e "SELECT ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = 'bits' ORDER BY ROUTINE_NAME;"
+            -e "SELECT ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = 'bits' AND ROUTINE_TYPE = 'PROCEDURE' ORDER BY ROUTINE_NAME;"
 
       - name: Grant procedure permissions
         run: |
